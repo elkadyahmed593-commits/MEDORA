@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مجمع العيادات الذكي | رعاية طبية شاملة بالذكاء الاصطناعي</title>
+  <meta name="description" content="تطبيق مجمع العيادات الذكي المزود بالذكاء الاصطناعي لتشخيص الأعراض وتوليد صور العيادات، مع حجز مباشر باليوم والساعة عبر واتساب وبوابة تسجيل الأطباء." />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="العيادات الذكية" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            medical: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            },
+            clinical: {
+              50: '#f0f9ff',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              900: '#0c4a6e',
+            }
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'aurora': 'aurora 14s ease infinite alternate',
+            'gradient-x': 'gradientX 6s ease infinite',
+            'spin-slow': 'spin 18s linear infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            aurora: {
+              '0%': { transform: 'translate(0%, 0%) scale(1) rotate(0deg)' },
+              '50%': { transform: 'translate(4%, -4%) scale(1.08) rotate(3deg)' },
+              '100%': { transform: 'translate(-3%, 3%) scale(0.96) rotate(-2deg)' },
+            },
+            gradientX: {
+              '0%, 100%': { backgroundPosition: '0% 50%' },
+              '50%': { backgroundPosition: '100% 50%' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 12px 36px -10px rgba(15, 23, 42, 0.1);
+    }
+
+    .hero-glass-panel {
+      background: rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        0 25px 65px -15px rgba(2, 6, 23, 0.45),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .hero-dark-card {
+      background: rgba(6, 24, 21, 0.76);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(110, 231, 183, 0.22);
+      box-shadow: 0 20px 45px -12px rgba(2, 12, 10, 0.55);
+    }
+
+    .aurora-orb-1 {
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.45) 0%, rgba(5, 150, 105, 0) 70%);
+    }
+    .aurora-orb-2 {
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.36) 0%, rgba(2, 132, 199, 0) 70%);
+    }
+    .aurora-orb-3 {
+      background: radial-gradient(circle, rgba(45, 212, 191, 0.32) 0%, rgba(13, 148, 136, 0) 70%);
+    }
+
+    .animated-title-gradient {
+      background: linear-gradient(120deg, #ffffff 0%, #a7f3d0 35%, #7dd3fc 68%, #ffffff 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradientX 6s ease infinite;
+    }
+
+    .ecg-line {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: ecgDraw 2.4s ease-in-out infinite;
+    }
+
+    @keyframes ecgDraw {
+      0% { stroke-dashoffset: 420; opacity: 0.35; }
+      50% { stroke-dashoffset: 0; opacity: 1; }
+      100% { stroke-dashoffset: -420; opacity: 0.35; }
+    }
+
+    #splashScreen {
+      transition: transform 0.85s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.65s ease;
+    }
+
+    #splashScreen.splash-exit {
+      transform: translateY(-100%) scale(1.04);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="font-cairo antialiased selection:bg-emerald-600 selection:text-white">
+
+  <div id="splashScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#031312] text-white px-6 overflow-hidden select-none">
+    <canvas id="neuralCanvas" class="absolute inset-0 w-full h-full opacity-65 pointer-events-none"></canvas>
+    <div class="aurora-orb-1 absolute -top-32 -right-32 w-[30rem] h-[30rem] rounded-full blur-3xl animate-aurora pointer-events-none"></div>
+    <div class="aurora-orb-2 absolute -bottom-36 -left-28 w-[32rem] h-[32rem] rounded-full blur-3xl animate-aurora pointer-events-none" style="animation-delay: -5s;"></div>
+    <div class="aurora-orb-3 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[24rem] h-[24rem] rounded-full blur-3xl animate-pulse-slow pointer-events-none"></div>
+
+    <div class="relative z-10 flex flex-col items-center text-center max-w-lg w-full">
+      <div class="relative w-32 h-32 mb-6 flex items-center justify-center">
+        <div class="absolute inset-0 rounded-full border border-emerald-400/30 animate-spin-slow"></div>
+        <div class="absolute inset-2 rounded-full border border-dashed border-sky-400/35" style="animation: spin 12s linear reverse infinite;"></div>
+        <div class="absolute inset-0 rounded-full bg-emerald-500/20 blur-xl animate-pulse"></div>
+
+        <div class="relative w-24 h-24 rounded-[1.85rem] bg-gradient-to-br from-emerald-500 via-teal-600 to-sky-600 flex items-center justify-center shadow-2xl shadow-emerald-950/80 border border-white/25">
+          <svg class="w-12 h-12 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h2.2l1.2-2.6 1.6 5.2 1.2-2.6H16" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-emerald-300 text-xs font-bold mb-3">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        منظومة طبية متكاملة بالذكاء الاصطناعي • PWA
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl font-black tracking-tight mb-2 animated-title-gradient">
+        مجمع العيادات الذكي
+      </h1>
+      <p class="text-slate-300 text-sm sm:text-base mb-6 max-w-md leading-relaxed">
+        رعاية طبية عصرية شاملة لجميع التخصصات • توجيه ذكي بالذكاء الاصطناعي • حجز فوري باليوم والساعة عبر واتساب
+      </p>
+
+      <div class="w-64 h-10 mb-5 flex items-center justify-center bg-white/5 rounded-2xl border border-white/10 px-3">
+        <svg viewBox="0 0 220 40" class="w-full h-8">
+          <path class="ecg-line" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+            d="M0,22 L38,22 L48,22 L55,8 L64,35 L73,4 L82,32 L89,22 L135,22 L143,22 L149,11 L157,33 L165,7 L173,30 L180,22 L220,22" />
+        </svg>
+      </div>
+
+      <div class="w-72 h-2 bg-white/10 rounded-full overflow-hidden mb-3 border border-white/10">
+        <div id="splashProgress" class="h-full w-0 bg-gradient-to-r from-emerald-400 via-teal-300 to-sky-400 rounded-full transition-all duration-300"></div>
+      </div>
+      <p id="splashStatusText" class="text-xs text-emerald-300/90 font-semibold mb-5">جاري تهيئة العيادات ونماذج الذكاء الاصطناعي...</p>
+
+      <button onclick="dismissSplash()" class="group inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+        <span>دخول سريع إلى المجمع الطبي</span>
+        <span class="transition-transform group-hover:-translate-x-1">←</span>
+      </button>
+    </div>
+  </div>
+
+  <header class="sticky top-0 z-40 glass-card border-b border-slate-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-3 shrink-0">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-lg shadow-emerald-600/25">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-lg sm:text-xl text-slate-900">مجمع العيادات الذكي</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">AI + PWA</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium">رعاية طبية شاملة • حجز فوري باليوم والساعة</p>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+        <a href="#clinics-section" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 transition">العيادات والتخصصات</a>
+        <a href="#ai-triage-section" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 transition">المساعد الطبي الذكي</a>
+        <a href="#doctor-portal-section" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 transition">تسجيل عيادة (للأطباء)</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="installPwaBtn" onclick="installPWA()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>تثبيت التطبيق</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section id="top" class="relative overflow-hidden bg-[#041817] text-white py-10 sm:py-16 lg:py-20">
+    <div class="aurora-orb-1 absolute -top-24 right-0 w-[34rem] h-[34rem] rounded-full blur-3xl animate-aurora pointer-events-none"></div>
+    <div class="aurora-orb-2 absolute -bottom-28 left-0 w-[36rem] h-[36rem] rounded-full blur-3xl animate-aurora pointer-events-none" style="animation-delay: -6s;"></div>
+    <div class="aurora-orb-3 absolute top-1/3 left-1/2 w-[26rem] h-[26rem] rounded-full blur-3xl opacity-70 pointer-events-none"></div>
+
+    <div class="absolute inset-0 opacity-[0.06] pointer-events-none" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div id="heroTiltStage" class="hero-glass-panel rounded-[2rem] p-6 sm:p-10 lg:p-12 transition-transform duration-200 ease-out">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div class="lg:col-span-7 space-y-6">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-xs font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                مدعوم بالذكاء الاصطناعي الطبي • حجز فوري 24/7
+              </div>
+              <button onclick="replaySplash()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold transition cursor-pointer">
+                <span>✦</span>
+                <span>إعادة عرض شاشة الدخول</span>
+              </button>
+            </div>
+
+            <h2 class="text-3xl sm:text-5xl lg:text-[3.35rem] font-black leading-[1.18] tracking-tight">
+              <span class="animated-title-gradient">مستقبل الرعاية الطبية الذكية</span>
+              <span class="block text-white mt-1">بين يديك في مكان واحد</span>
+            </h2>
+
+            <p class="text-slate-200/90 text-base sm:text-lg leading-relaxed max-w-2xl">
+              نخبة الاستشاريين في كافة التخصصات الطبية داخل منظومة رقمية متكاملة: استشر المساعد الذكي لتشخيص أعراضك، أو احجز موعدك باليوم والساعة مباشرة عبر واتساب، أو أضف عيادتك كطبيب خلال دقائق.
+            </p>
+
+            <div class="bg-white/95 backdrop-blur-xl p-2 rounded-2xl shadow-2xl border border-white flex flex-col sm:flex-row gap-2 max-w-2xl text-slate-900">
+              <div class="relative flex-1 flex items-center">
+                <svg class="w-5 h-5 text-slate-400 mr-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+                </svg>
+                <input
+                  id="heroSearchInput"
+                  type="text"
+                  oninput="syncSearch(this.value)"
+                  placeholder="ابحث باسم الطبيب، التخصص، أو الأعراض..."
+                  class="w-full bg-transparent px-3 py-3 text-sm sm:text-base text-slate-800 placeholder-slate-400 focus:outline-none font-medium"
+                />
+              </div>
+              <a href="#ai-triage-section" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/30 transition shrink-0">
+                <span>✨ التشخيص الذكي</span>
+              </a>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a href="#clinics-section" class="px-5 py-3 rounded-xl bg-white text-slate-900 hover:bg-emerald-50 font-extrabold text-sm shadow-lg transition">
+                تصفح العيادات
+              </a>
+              <a href="#doctor-portal-section" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-bold text-sm backdrop-blur-md transition">
+                + سجل كطبيب وأضف عيادتك
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div class="hero-dark-card rounded-[1.75rem] p-5 sm:p-6 space-y-5 animate-float">
+              <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="text-xs text-emerald-300 font-bold">حالة المجمع الطبي الآن</p>
+                    <p class="text-base font-extrabold text-white">استقبال الحجوزات نشط</p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">مباشر</span>
+              </div>
+
+              <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
+                <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+                  <span>مؤشر الاستجابة الطبية الذكية</span>
+                  <span class="text-emerald-300 font-bold">72 BPM • مثالي</span>
+                </div>
+                <svg viewBox="0 0 260 44" class="w-full h-10">
+                  <path class="ecg-line" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+                    d="M0,24 L45,24 L56,24 L64,9 L74,37 L84,5 L94,34 L102,24 L158,24 L167,24 L174,12 L183,35 L192,8 L201,32 L209,24 L260,24" />
+                </svg>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5 text-center">
+                <div class="bg-white/5 hover:bg-white/10 transition rounded-2xl p-3 border border-white/10">
+                  <div id="heroClinicsCount" class="text-xl sm:text-2xl font-black text-emerald-300">8</div>
+                  <div class="text-[11px] text-slate-300 font-semibold mt-0.5">عيادة متخصصة</div>
+                </div>
+                <div class="bg-white/5 hover:bg-white/10 transition rounded-2xl p-3 border border-white/10">
+                  <div class="text-xl sm:text-2xl font-black text-sky-300">100%</div>
+                  <div class="text-[11px] text-slate-300 font-semibold mt-0.5">أطباء معتمدون</div>
+                </div>
+                <div class="bg-white/5 hover:bg-white/10 transition rounded-2xl p-3 border border-white/10">
+                  <div class="text-xl sm:text-2xl font-black text-teal-300">AI</div>
+                  <div class="text-[11px] text-slate-300 font-semibold mt-0.5">توجيه ذكي</div>
+                </div>
+              </div>
+
+              <div class="pt-1 flex items-center justify-between gap-3 bg-emerald-500/10 border border-emerald-400/25 rounded-2xl p-3.5">
+                <div>
+                  <p class="text-[11px] text-emerald-200 font-semibold">واتساب الحجز الفوري</p>
+                  <p class="text-sm font-black text-white tracking-wider" dir="ltr">01017409891</p>
+                </div>
+                <a href="https://wa.me/201017409891?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%A8%D9%85%D8%AC%D9%85%D8%B9%20%D8%A7%D9%84%D8%B9%D9%8A%D8%A7%D8%AF%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B0%D9%83%D9%8A%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%AD%D8%AC%D8%B2%20%D9%85%D9%88%D8%B9%D8%AF%20%D8%B7%D8%A8%D9%8A."
+                   target="_blank"
+                   class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/25 transition shrink-0">
+                  تواصل سريع مع الاستقبال
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-16">
+
+    <section id="clinics-section" class="space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">دليل العيادات الشامل</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900">تصفح حسب التخصص الطبي</h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1">صور عيادات مصممة بالذكاء الاصطناعي لكل تخصص مع مواعيد متاحة باليوم والساعة</p>
+        </div>
+
+        <div class="flex items-center gap-2 w-full md:w-80 bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 shadow-sm focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20">
+          <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+          </svg>
+          <input id="gridSearchInput" type="text" oninput="syncSearch(this.value)" placeholder="تصفية بالاسم أو التخصص..." class="w-full text-sm bg-transparent focus:outline-none text-slate-700" />
+        </div>
+      </div>
+
+      <div id="specialtyTabs" class="flex items-center gap-2 overflow-x-auto pb-2 custom-scroll"></div>
+
+      <div id="clinicsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <div id="emptyClinicsState" class="hidden text-center py-14 bg-white rounded-3xl border border-dashed border-slate-300">
+        <div class="text-4xl mb-3">🩺</div>
+        <h3 class="text-lg font-extrabold text-slate-800">لا توجد عيادات مطابقة لبحثك حالياً</h3>
+        <p class="text-sm text-slate-500 mt-1 mb-4">جرّب البحث بكلمة أخرى أو استعن بالمساعد الطبي الذكي لتحديد التخصص المناسب</p>
+        <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition cursor-pointer">
+          عرض جميع العيادات
+        </button>
+      </div>
+    </section>
+
+    <section id="ai-triage-section" class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-900 via-teal-950 to-emerald-950 text-white p-6 sm:p-10 shadow-2xl">
+      <div class="absolute -top-24 -left-24 w-80 h-80 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-sky-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-emerald-300 text-xs font-bold">
+            <span>🤖</span>
+            <span>المساعد الطبي الذكي (AI Triage)</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black leading-snug">
+            مش متأكد تروح أنهي عيادة؟ احكي للذكاء الاصطناعي أعراضك
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            اكتب الأعراض التي تشعر بها أو مدتها، وسيقوم المساعد الذكي بتحليلها وترشيح التخصص والعيادة الأنسب داخل المجمع مع إمكانية الحجز الفوري باليوم والساعة.
+          </p>
+
+          <div class="space-y-2 pt-2">
+            <p class="text-xs font-bold text-emerald-300">أمثلة سريعة للتجربة:</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="useSampleSymptom('ألم في الضرس وحساسية مع المشروبات الباردة وتورم بسيط في اللثة')" class="text-xs bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-1.5 rounded-xl transition text-right cursor-pointer">
+                ألم ضرس وتورم لثة
+              </button>
+              <button onclick="useSampleSymptom('خفقان سريع في القلب وضيق خفيف في التنفس عند بذل مجهود')" class="text-xs bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-1.5 rounded-xl transition text-right cursor-pointer">
+                خفقان وضيق تنفس
+              </button>
+              <button onclick="useSampleSymptom('طفح جلدي وحكة مع احمرار ظهر بعد التعرض للشمس')" class="text-xs bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-1.5 rounded-xl transition text-right cursor-pointer">
+                طفح جلدي وحكة
+              </button>
+              <button onclick="useSampleSymptom('ألم في الركبة وأسفل الظهر يزيد مع صعود السلم')" class="text-xs bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-1.5 rounded-xl transition text-right cursor-pointer">
+                ألم ركبة وأسفل الظهر
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-amber-500/15 border border-amber-400/30 rounded-2xl p-3.5 text-xs text-amber-200 leading-relaxed">
+            <strong>تنويه طبي:</strong> المساعد الذكي أداة توجيه ومعلومات أولية لتسهيل اختيار العيادة المناسبة، ولا يغني عن الكشف الطبي المباشر أو الطوارئ العاجلة.
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white text-slate-900 rounded-3xl p-5 sm:p-7 shadow-xl space-y-5">
+          <div>
+            <label for="symptomsInput" class="block text-sm font-extrabold text-slate-800 mb-2">صف الأعراض التي تشعر بها بالتفصيل</label>
+            <textarea
+              id="symptomsInput"
+              rows="3"
+              placeholder="مثال: أشعر بصداع نصفي متكرر وزغللة خفيفة في العين منذ يومين..."
+              class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 p-3.5 text-sm text-slate-800 focus:outline-none transition"
+            ></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button onclick="analyzeSymptomsWithAI()" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition cursor-pointer">
+              <span>✨ تحليل الأعراض وترشيح العيادة</span>
+            </button>
+            <span class="text-xs text-slate-500 font-semibold">تحليل فوري للتخصصات الطبية</span>
+          </div>
+
+          <div id="aiTriageResult" class="hidden border-t border-slate-100 pt-5 space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="doctor-portal-section" class="bg-white rounded-[2rem] border border-slate-200/80 shadow-xl p-6 sm:p-10 space-y-8">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-6">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold mb-2">بوابة الأطباء</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900">تسجيل طبيب وإضافة عيادة جديدة</h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1">
+            يمكن للطبيب إضافة بيانات عيادته، اختيار أيام وساعات العمل، وتوليد صورة عصرية للعيادة بالذكاء الاصطناعي لتظهر مباشرة في التطبيق.
+          </p>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 text-xs text-emerald-900 font-bold">
+          رقم استقبال الحجوزات المربوط: <span dir="ltr" class="font-black">01017409891</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <form id="addClinicForm" onsubmit="handleAddClinic(event)" class="lg:col-span-7 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1.5">اسم الطبيب *</label>
+              <input id="docName" type="text" required placeholder="مثال: د. كريم محمود" class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-3.5 py-2.5 text-sm focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1.5">الدرجة العلمية / اللقب *</label>
+              <input id="docTitle" type="text" required placeholder="مثال: استشاري جراحة الفم والأسنان" class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-3.5 py-2.5 text-sm focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1.5">التخصص الطبي *</label>
+              <select id="docSpecialty" onchange="onDoctorSpecialtyChange()" class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none">
+                <option value="الباطنة والقلب">الباطنة والقلب</option>
+                <option value="طب وجراحة الأسنان">طب وجراحة الأسنان</option>
+                <option value="الجلدية والتجميل والليزر">الجلدية والتجميل والليزر</option>
+                <option value="جراحة العظام والمفاصل">جراحة العظام والمفاصل</option>
+                <option value="طب الأطفال وحديثي الولادة">طب الأطفال وحديثي الولادة</option>
+                <option value="طب وجراحة العيون">طب وجراحة العيون</option>
+                <option value="النساء والتوليد">النساء والتوليد</option>
+                <option value="الأنف والأذن والحنجرة">الأنف والأذن والحنجرة</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1.5">رقم العيادة / الدور *</label>
+              <input id="docRoom" type="text" required placeholder="مثال: عيادة 302 - الدور الثالث" class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-3.5 py-2.5 text-sm focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1.5">سعر الكشف (ج.م) *</label>
+              <input id="docFee" type="number" min="50" step="10" required value="350" class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-3.5 py-2.5 text-sm focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-2">أيام العمل المتاحة للحجز *</label>
+            <div id="docDaysContainer" class="flex flex-wrap gap-2">
+              {['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'].map((day, idx) => (
+                <label key={day} class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer hover:border-emerald-400">
+                  <input type="checkbox" name="docDays" value={day} defaultChecked={idx < 5} class="accent-emerald-600 rounded" />
+                  <span>{day}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-2">ساعات العمل المتاحة (اختر الفترات) *</label>
+            <div id="docSlotsContainer" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1.5">نبذة عن العيادة والخدمات المقدمة</label>
+            <textarea id="docBio" rows="2" placeholder="أحدث الأجهزة التشخيصية، متابعة دقيقة، رعاية متكاملة..." class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 p-3 text-sm focus:outline-none"></textarea>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <button type="submit" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition cursor-pointer">
+              ✓ نشر العيادة في التطبيق
+            </button>
+            <button type="button" onclick="generateAIPreviewForForm()" class="px-5 py-3 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-sm transition cursor-pointer">
+              🎨 توليد صورة عيادة بالذكاء الاصطناعي
+            </button>
+          </div>
+        </form>
+
+        <div class="lg:col-span-5 bg-slate-50 border border-slate-200/80 rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-700">معاينة صورة العيادة المولّدة بالذكاء الاصطناعي</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[11px] font-bold">AI Clinic Art</span>
+          </div>
+
+          <div id="aiFormPreviewBox" class="rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm"></div>
+
+          <p id="aiFormPromptCaption" class="text-[11px] text-slate-500 leading-relaxed bg-white p-3 rounded-xl border border-slate-100"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-slate-900 text-slate-300 py-10 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-right">
+      <div>
+        <p class="font-extrabold text-white text-base">مجمع العيادات الذكي</p>
+        <p class="text-xs text-slate-400 mt-1">تطبيق ويب تقدمي (PWA) • حجز فوري باليوم والساعة عبر واتساب: <span dir="ltr" class="text-emerald-400 font-bold">01017409891</span></p>
+      </div>
+      <div class="flex items-center gap-3 text-xs">
+        <a href="#clinics-section" class="hover:text-white transition">العيادات</a>
+        <span>•</span>
+        <a href="#ai-triage-section" class="hover:text-white transition">المساعد الذكي</a>
+        <span>•</span>
+        <a href="#doctor-portal-section" class="hover:text-white transition">تسجيل طبيب</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="bookingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-5 my-auto relative">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <span id="modalSpecialtyBadge" class="inline-block px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-1"></span>
+          <h3 id="modalDoctorName" class="text-xl font-black text-slate-900"></h3>
+          <p id="modalDoctorMeta" class="text-xs text-slate-500 font-semibold mt-0.5"></p>
+        </div>
+        <button onclick="closeBookingModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold transition cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-2">1. اختر اليوم المناسب *</label>
+          <div id="bookingDaysList" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-2">2. اختر الساعة المتاحة *</label>
+          <div id="bookingSlotsList" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">اسم المريض *</label>
+            <input id="patientNameInput" type="text" placeholder="الاسم الثلاثي" class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-3.5 py-2.5 text-sm focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">رقم الهاتف للتواصل *</label>
+            <input id="patientPhoneInput" type="tel" placeholder="01xxxxxxxxx" class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-3.5 py-2.5 text-sm focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">ملاحظات أو أعراض مختصرة (اختياري)</label>
+          <input id="patientNotesInput" type="text" placeholder="مثال: كشف دوري أو استشارة بخصوص..." class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-3.5 py-2.5 text-sm focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 flex items-center justify-between text-xs">
+        <span class="text-emerald-900 font-bold">سيتم إرسال طلب الحجز مباشرة إلى واتساب العيادة:</span>
+        <span dir="ltr" class="font-black text-emerald-800">01017409891</span>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-1">
+        <button onclick="closeBookingModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition cursor-pointer">إلغاء</button>
+        <button onclick="confirmWhatsAppBooking()" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-lg shadow-emerald-600/25 transition cursor-pointer">
+          <span>📲 تأكيد وإرسال عبر واتساب</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold border border-slate-700"></div>
+
+  <script>
+    const CLINIC_WHATSAPP = '201017409891';
+
+    const SPECIALTIES = [
+      'الكل',
+      'الباطنة والقلب',
+      'طب وجراحة الأسنان',
+      'الجلدية والتجميل والليزر',
+      'جراحة العظام والمفاصل',
+      'طب الأطفال وحديثي الولادة',
+      'طب وجراحة العيون',
+      'النساء والتوليد',
+      'الأنف والأذن والحنجرة'
+    ];
+
+    const DEFAULT_TIME_SLOTS = [
+      '10:00 ص', '11:00 ص', '12:30 م',
+      '04:00 م', '05:30 م', '07:00 م', '08:30 م'
+    ];
+
+    const SPECIALTY_VISUALS = {
+      'الباطنة والقلب': {
+        badgeBg: 'bg-rose-100 text-rose-800',
+        gradFrom: '#be123c',
+        gradTo: '#0f172a',
+        accent: '#fb7185',
+        icon: '❤️',
+        keywords: ['قلب', 'خفقان', 'ضغط', 'صدر', 'تنفس', 'باطنة', 'معدة', 'قولون', 'سكر', 'نهجان'],
+        prompt: 'Ultra-modern cardiology and internal medicine clinic interior, sleek ECG monitor, warm ambient lighting, glass partitions, minimalist medical architecture, 8k photorealistic AI render'
+      },
+      'طب وجراحة الأسنان': {
+        badgeBg: 'bg-sky-100 text-sky-800',
+        gradFrom: '#0284c7',
+        gradTo: '#0f172a',
+        accent: '#38bdf8',
+        icon: '🦷',
+        keywords: ['أسنان', 'ضرس', 'لثة', 'تسوس', 'تقويم', 'تبييض', 'عصب', 'فك'],
+        prompt: 'Futuristic luxury dental clinic suite, ergonomic white dental chair, soft LED halo lighting, digital imaging screen, clean sterile aesthetic, 8k AI architectural visualization'
+      },
+      'الجلدية والتجميل والليزر': {
+        badgeBg: 'bg-fuchsia-100 text-fuchsia-800',
+        gradFrom: '#c026d3',
+        gradTo: '#1e1b4b',
+        accent: '#e879f9',
+        icon: '✨',
+        keywords: ['جلد', 'جلدية', 'حب الشباب', 'بشرة', 'حساسية', 'حكة', 'طفح', 'ليزر', 'شعر', 'تصبغات'],
+        prompt: 'High-end dermatology and laser aesthetic clinic, serene spa-like clinical room, warm wood and alabaster tones, modern laser device, soft diffused lighting, 8k AI render'
+      },
+      'جراحة العظام والمفاصل': {
+        badgeBg: 'bg-amber-100 text-amber-900',
+        gradFrom: '#d97706',
+        gradTo: '#1e293b',
+        accent: '#fbbf24',
+        icon: '🦴',
+        keywords: ['عظام', 'ركبة', 'ظهر', 'عمود فقري', 'مفاصل', 'غضروف', 'كسر', 'التواء', 'كتف'],
+        prompt: 'Contemporary orthopedic and joint care clinic consultation room, joint anatomical model, bright clean clinical design, calm architectural lines, 8k AI generated image'
+      },
+      'طب الأطفال وحديثي الولادة': {
+        badgeBg: 'bg-teal-100 text-teal-800',
+        gradFrom: '#0d9488',
+        gradTo: '#0f172a',
+        accent: '#2dd4bf',
+        icon: '🧸',
+        keywords: ['طفل', 'أطفال', 'رضيع', 'حديثي الولادة', 'حرارة', 'سخونية', 'تطعيم', 'كحة'],
+        prompt: 'Friendly modern pediatric clinic room, gentle pastel teal and warm cream palette, rounded safe furniture, playful subtle wall art, soothing lighting, 8k AI illustration'
+      },
+      'طب وجراحة العيون': {
+        badgeBg: 'bg-indigo-100 text-indigo-800',
+        gradFrom: '#4f46e5',
+        gradTo: '#0f172a',
+        accent: '#818cf8',
+        icon: '👁️',
+        keywords: ['عين', 'عيون', 'نظر', 'رؤية', 'زغللة', 'احمرار العين', 'عدسات', 'شبكية', 'صداع'],
+        prompt: 'Advanced ophthalmology and vision clinic examination room, precision slit lamp and phoropter instruments, sleek dark navy and glowing cyan accents, 8k AI render'
+      },
+      'النساء والتوليد': {
+        badgeBg: 'bg-pink-100 text-pink-800',
+        gradFrom: '#db2777',
+        gradTo: '#1f172a',
+        accent: '#f472b6',
+        icon: '🤰',
+        keywords: ['حمل', 'ولادة', 'نساء', 'جنين', 'سونار', 'دورة', 'هرمونات'],
+        prompt: 'Calm luxury obstetrics and gynecology clinic suite, 4D ultrasound station, soft rose and ivory interior, tranquil privacy design, 8k AI architectural render'
+      },
+      'الأنف والأذن والحنجرة': {
+        badgeBg: 'bg-emerald-100 text-emerald-800',
+        gradFrom: '#059669',
+        gradTo: '#0f172a',
+        accent: '#34d399',
+        icon: '👂',
+        keywords: ['أذن', 'أنف', 'حنجرة', 'جيوب أنفية', 'حلق', 'لوز', 'سمع', 'دوخة', 'طنين'],
+        prompt: 'Modern ENT otolaryngology clinic room, acoustic sound-treated booth, diagnostic endoscopy unit, crisp emerald and white clinical aesthetic, 8k AI render'
+      }
+    };
+
+    function createAIClinicImageDataURL(specialty, doctorName, room) {
+      const vis = SPECIALTY_VISUALS[specialty] || SPECIALTY_VISUALS['الباطنة والقلب'];
+      const safeDoc = (doctorName || 'عيادة متخصصة').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const safeSpec = (specialty || 'تخصص طبي').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const safeRoom = (room || 'المجمع الطبي').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" width="800" height="460">
+          <defs>
+            <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${vis.gradFrom}" />
+              <stop offset="55%" stop-color="#0f172a" />
+              <stop offset="100%" stop-color="${vis.gradTo}" />
+            </linearGradient>
+            <radialGradient id="glow1" cx="22%" cy="28%" r="45%">
+              <stop offset="0%" stop-color="${vis.accent}" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="${vis.accent}" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="glow2" cx="82%" cy="75%" r="42%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+            </radialGradient>
+            <pattern id="gridPat" width="32" height="32" patternUnits="userSpaceOnUse">
+              <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            </pattern>
+          </defs>
+
+          <rect width="800" height="460" fill="url(#bgGrad)" />
+          <rect width="800" height="460" fill="url(#gridPat)" />
+          <circle cx="180" cy="130" r="220" fill="url(#glow1)" />
+          <circle cx="650" cy="340" r="210" fill="url(#glow2)" />
+
+          <rect x="460" y="75" width="290" height="230" rx="22" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" />
+          <rect x="485" y="102" width="145" height="92" rx="12" fill="rgba(15,23,42,0.65)" stroke="rgba(255,255,255,0.14)" />
+          <polyline points="498,152 522,152 532,128 544,172 556,118 566,158 616,158" fill="none" stroke="${vis.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="685" cy="148" r="36" fill="rgba(255,255,255,0.08)" stroke="${vis.accent}" stroke-width="2" stroke-dasharray="6 4" />
+          <text x="685" y="159" text-anchor="middle" font-size="30">${vis.icon}</text>
+          <rect x="485" y="212" width="240" height="14" rx="7" fill="rgba(255,255,255,0.14)" />
+          <rect x="485" y="238" width="175" height="14" rx="7" fill="rgba(255,255,255,0.09)" />
+          <rect x="485" y="268" width="110" height="22" rx="11" fill="${vis.accent}" fill-opacity="0.25" />
+
+          <path d="M0,385 Q200,350 400,385 T800,375 L800,460 L0,460 Z" fill="rgba(255,255,255,0.06)" />
+
+          <rect x="40" y="36" width="175" height="32" rx="16" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.22)" />
+          <text x="127" y="57" text-anchor="middle" fill="#ffffff" font-family="Cairo, sans-serif" font-size="13" font-weight="700">✦ صورة مولّدة بالذكاء الاصطناعي</text>
+
+          <text x="430" y="348" text-anchor="end" fill="${vis.accent}" font-family="Cairo, sans-serif" font-size="18" font-weight="800">${safeSpec}</text>
+          <text x="430" y="386" text-anchor="end" fill="#ffffff" font-family="Cairo, sans-serif" font-size="30" font-weight="900">${safeDoc}</text>
+          <text x="430" y="418" text-anchor="end" fill="rgba(255,255,255,0.78)" font-family="Cairo, sans-serif" font-size="15" font-weight="600">${safeRoom} • حجز باليوم والساعة</text>
+        </svg>
+      `;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg.trim());
+    }
+
+    const INITIAL_CLINICS = [
+      {
+        id: 'cl-1',
+        doctor: 'د. أحمد المنصور',
+        title: 'استشاري أمراض القلب والقسطرة والباطنة',
+        specialty: 'الباطنة والقلب',
+        room: 'عيادة 101 - الدور الأول',
+        fee: 450,
+        days: ['السبت', 'الأحد', 'الاثنين', 'الأربعاء', 'الخميس'],
+        slots: ['11:00 ص', '01:00 م', '05:00 م', '07:00 م', '08:30 م'],
+        bio: 'تشخيص أمراض القلب والشرايين وضغط الدم والباطنة العامة بأحدث أجهزة رسم القلب والموجات الصوتية.'
+      },
+      {
+        id: 'cl-2',
+        doctor: 'د. سارة الشريف',
+        title: 'أخصائية طب وتجميل وزراعة الأسنان',
+        specialty: 'طب وجراحة الأسنان',
+        room: 'عيادة 102 - الدور الأول',
+        fee: 350,
+        days: ['السبت', 'الأحد', 'الثلاثاء', 'الأربعاء', 'الخميس'],
+        slots: ['10:30 ص', '12:00 م', '04:00 م', '06:00 م', '08:00 م'],
+        bio: 'علاج الجذور بدون ألم، تجميل وتبييض الأسنان، التركيبات الثابتة، ورعاية صحة اللثة.'
+      },
+      {
+        id: 'cl-3',
+        doctor: 'د. ليلى حسن',
+        title: 'استشاري الأمراض الجلدية والليزر والتجميل الطبي',
+        specialty: 'الجلدية والتجميل والليزر',
+        room: 'عيادة 201 - الدور الثاني',
+        fee: 400,
+        days: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'],
+        slots: ['12:00 م', '02:00 م', '05:30 م', '07:30 م', '09:00 م'],
+        bio: 'علاج حب الشباب والتصبغات والحساسية الجلدية وجلسات الليزر الحديثة ونضارة البشرة.'
+      },
+      {
+        id: 'cl-4',
+        doctor: 'د. محمود عبدالرحمن',
+        title: 'استشاري جراحة العظام والمفاصل والعمود الفقري',
+        specialty: 'جراحة العظام والمفاصل',
+        room: 'عيادة 202 - الدور الثاني',
+        fee: 420,
+        days: ['السبت', 'الاثنين', 'الثلاثاء', 'الخميس'],
+        slots: ['11:30 ص', '01:30 م', '06:00 م', '08:00 م'],
+        bio: 'علاج خشونة الركبة وآلام الفقرات والانزلاق الغضروفي وإصابات الملاعب والكسور.'
+      },
+      {
+        id: 'cl-5',
+        doctor: 'د. هالة كمال',
+        title: 'استشاري طب الأطفال وحديثي الولادة والتغذية',
+        specialty: 'طب الأطفال وحديثي الولادة',
+        room: 'عيادة 301 - الدور الثالث',
+        fee: 300,
+        days: ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'],
+        slots: ['10:00 ص', '12:00 م', '04:30 م', '06:30 م', '08:00 م'],
+        bio: 'متابعة نمو الأطفال والرضع، جدول التطعيمات، وعلاج نزلات البرد والحساسية الصدرية.'
+      },
+      {
+        id: 'cl-6',
+        doctor: 'د. طارق عفيفي',
+        title: 'استشاري طب وجراحة العيون والليزك',
+        specialty: 'طب وجراحة العيون',
+        room: 'عيادة 302 - الدور الثالث',
+        fee: 380,
+        days: ['الأحد', 'الثلاثاء', 'الأربعاء', 'الخميس'],
+        slots: ['11:00 ص', '01:00 م', '05:00 م', '07:00 م'],
+        bio: 'فحص الإبصار والضغط الداخلي للعين، متابعة الشبكية، وعلاج جفاف والتهابات العين.'
+      },
+      {
+        id: 'cl-7',
+        doctor: 'د. منى إبراهيم',
+        title: 'استشاري أمراض النساء والتوليد والحمل الحرج',
+        specialty: 'النساء والتوليد',
+        room: 'عيادة 401 - الدور الرابع',
+        fee: 400,
+        days: ['السبت', 'الأحد', 'الاثنين', 'الأربعاء'],
+        slots: ['12:00 م', '02:30 م', '05:30 م', '07:30 م'],
+        bio: 'متابعة الحمل بالسونار، صحة المرأة، اضطرابات الهرمونات، والاستشارات الطبية المتكاملة.'
+      },
+      {
+        id: 'cl-8',
+        doctor: 'د. يوسف فؤاد',
+        title: 'استشاري الأنف والأذن والحنجرة وجراحاتها',
+        specialty: 'الأنف والأذن والحنجرة',
+        room: 'عيادة 402 - الدور الرابع',
+        fee: 330,
+        days: ['السبت', 'الاثنين', 'الثلاثاء', 'الخميس'],
+        slots: ['10:30 ص', '01:00 م', '04:30 م', '06:30 م', '08:30 م'],
+        bio: 'علاج التهابات الجيوب الأنفية واللوزتين والأذن الوسطى ومشاكل السمع والاتزان.'
+      }
+    ].map(c => ({
+      ...c,
+      aiImage: createAIClinicImageDataURL(c.specialty, c.doctor, c.room)
+    }));
+
+    const STORAGE_KEY = 'smart_clinics_pwa_v1';
+    let clinics = loadClinics();
+    let activeSpecialty = 'الكل';
+    let searchQuery = '';
+    let selectedBookingClinic = null;
+    let selectedBookingDay = '';
+    let selectedBookingSlot = '';
+    let deferredInstallPrompt = null;
+
+    function loadClinics() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map(item => ({
+              ...item,
+              aiImage: item.aiImage || createAIClinicImageDataURL(item.specialty, item.doctor, item.room)
+            }));
+          }
+        }
+      } catch (e) {}
+      return [...INITIAL_CLINICS];
+    }
+
+    function saveClinics() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(clinics));
+      } catch (e) {}
+      const countEl = document.getElementById('heroClinicsCount');
+      if (countEl) countEl.textContent = clinics.length;
+    }
+
+    function renderSpecialtyTabs() {
+      const container = document.getElementById('specialtyTabs');
+      container.innerHTML = SPECIALTIES.map(spec => {
+        const isActive = activeSpecialty === spec;
+        const count = spec === 'الكل'
+          ? clinics.length
+          : clinics.filter(c => c.specialty === spec).length;
+        return `
+          <button
+            onclick="selectSpecialty('${spec.replace(/'/g, "\'")}')"
+            class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition flex items-center gap-2 cursor-pointer ${
+              isActive
+                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25'
+                : 'bg-white text-slate-700 hover:bg-emerald-50 border border-slate-200'
+            }"
+          >
+            <span>${spec}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[11px] ${
+              isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+            }">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSpecialty(spec) {
+      activeSpecialty = spec;
+      renderSpecialtyTabs();
+      renderClinicsGrid();
+    }
+
+    function syncSearch(val) {
+      searchQuery = val.trim();
+      const heroInput = document.getElementById('heroSearchInput');
+      const gridInput = document.getElementById('gridSearchInput');
+      if (heroInput && heroInput.value !== val) heroInput.value = val;
+      if (gridInput && gridInput.value !== val) gridInput.value = val;
+      renderClinicsGrid();
+    }
+
+    function resetFilters() {
+      activeSpecialty = 'الكل';
+      searchQuery = '';
+      document.getElementById('heroSearchInput').value = '';
+      document.getElementById('gridSearchInput').value = '';
+      renderSpecialtyTabs();
+      renderClinicsGrid();
+    }
+
+    function renderClinicsGrid() {
+      const grid = document.getElementById('clinicsGrid');
+      const emptyState = document.getElementById('emptyClinicsState');
+      const q = searchQuery.toLowerCase();
+
+      const filtered = clinics.filter(c => {
+        const matchesSpec = activeSpecialty === 'الكل' || c.specialty === activeSpecialty;
+        const matchesQuery = !q ||
+          c.doctor.toLowerCase().includes(q) ||
+          c.title.toLowerCase().includes(q) ||
+          c.specialty.toLowerCase().includes(q) ||
+          c.bio.toLowerCase().includes(q);
+        return matchesSpec && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(c => {
+        const vis = SPECIALTY_VISUALS[c.specialty] || SPECIALTY_VISUALS['الباطنة والقلب'];
+        return `
+          <article class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+            <div>
+              <div class="relative h-48 overflow-hidden bg-slate-900">
+                <img src="${c.aiImage}" alt="${c.specialty} - ${c.doctor}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div class="absolute top-3 right-3 flex items-center gap-1.5">
+                  <span class="px-3 py-1 rounded-full text-xs font-extrabold shadow ${vis.badgeBg}">${c.specialty}</span>
+                </div>
+                <div class="absolute bottom-3 left-3 bg-slate-950/75 backdrop-blur-md text-white px-3 py-1 rounded-xl text-xs font-extrabold border border-white/15">
+                  سعر الكشف: ${c.fee} ج.م
+                </div>
+              </div>
+
+              <div class="p-5 space-y-3">
+                <div>
+                  <h3 class="text-lg font-black text-slate-900">${c.doctor}</h3>
+                  <p class="text-xs font-bold text-emerald-700 mt-0.5">${c.title}</p>
+                </div>
+
+                <p class="text-xs text-slate-600 leading-relaxed line-clamp-2">${c.bio}</p>
+
+                <div class="text-xs text-slate-500 flex items-center gap-1.5 font-semibold">
+                  <span>📍</span>
+                  <span>${c.room}</span>
+                </div>
+
+                <div class="pt-1">
+                  <p class="text-[11px] font-extrabold text-slate-500 mb-1.5">الأيام المتاحة:</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${c.days.map(d => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">${d}</span>`).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <p class="text-[11px] font-extrabold text-slate-500 mb-1.5">ساعات الكشف:</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${c.slots.slice(0, 4).map(s => `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200/70 text-[11px] font-bold">${s}</span>`).join('')}
+                    ${c.slots.length > 4 ? `<span class="px-2 py-0.5 rounded-md bg-slate-50 text-slate-500 text-[11px] font-bold">+${c.slots.length - 4}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-5 pt-0">
+              <button
+                onclick="openBookingModal('${c.id}')"
+                class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>📅 احجز باليوم والساعة (واتساب)</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openBookingModal(clinicId, preselectedDay = '', preselectedSlot = '') {
+      const clinic = clinics.find(c => c.id === clinicId);
+      if (!clinic) return;
+
+      selectedBookingClinic = clinic;
+      selectedBookingDay = preselectedDay || (clinic.days[0] || 'السبت');
+      selectedBookingSlot = preselectedSlot || (clinic.slots[0] || '05:00 م');
+
+      document.getElementById('modalSpecialtyBadge').textContent = clinic.specialty;
+      document.getElementById('modalDoctorName').textContent = clinic.doctor;
+      document.getElementById('modalDoctorMeta').textContent = `${clinic.title} • ${clinic.room} • الكشف ${clinic.fee} ج.م`;
+
+      renderBookingDaysAndSlots();
+
+      const modal = document.getElementById('bookingModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderBookingDaysAndSlots() {
+      if (!selectedBookingClinic) return;
+      const daysContainer = document.getElementById('bookingDaysList');
+      const slotsContainer = document.getElementById('bookingSlotsList');
+
+      daysContainer.innerHTML = selectedBookingClinic.days.map(day => {
+        const active = selectedBookingDay === day;
+        return `
+          <button
+            type="button"
+            onclick="pickBookingDay('${day}')"
+            class="py-2.5 px-3 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+              active
+                ? 'bg-emerald-600 text-white border-emerald-600 shadow'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-emerald-400'
+            }"
+          >
+            ${day}
+          </button>
+        `;
+      }).join('');
+
+      slotsContainer.innerHTML = selectedBookingClinic.slots.map(slot => {
+        const active = selectedBookingSlot === slot;
+        return `
+          <button
+            type="button"
+            onclick="pickBookingSlot('${slot}')"
+            class="py-2.5 px-3 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+              active
+                ? 'bg-slate-900 text-white border-slate-900 shadow'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-emerald-400'
+            }"
+          >
+            🕒 ${slot}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function pickBookingDay(day) {
+      selectedBookingDay = day;
+      renderBookingDaysAndSlots();
+    }
+
+    function pickBookingSlot(slot) {
+      selectedBookingSlot = slot;
+      renderBookingDaysAndSlots();
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('bookingModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmWhatsAppBooking() {
+      if (!selectedBookingClinic) return;
+      const patientName = document.getElementById('patientNameInput').value.trim();
+      const patientPhone = document.getElementById('patientPhoneInput').value.trim();
+      const patientNotes = document.getElementById('patientNotesInput').value.trim();
+
+      if (!patientName) {
+        showToast('يرجى إدخال اسم المريض أولاً');
+        document.getElementById('patientNameInput').focus();
+        return;
+      }
+      if (!patientPhone) {
+        showToast('يرجى إدخال رقم الهاتف للتواصل');
+        document.getElementById('patientPhoneInput').focus();
+        return;
+      }
+
+      const messageLines = [
+        'مرحباً بمجمع العيادات الذكي، أرغب في تأكيد حجز موعد طبي:',
+        `• العيادة / التخصص: ${selectedBookingClinic.specialty}`,
+        `• الطبيب: ${selectedBookingClinic.doctor}`,
+        `• اليوم المختار: ${selectedBookingDay}`,
+        `• الساعة المختارة: ${selectedBookingSlot}`,
+        `• اسم المريض: ${patientName}`,
+        `• رقم الهاتف: ${patientPhone}`,
+        `• سعر الكشف: ${selectedBookingClinic.fee} ج.م`
+      ];
+      if (patientNotes) {
+        messageLines.push(`• ملاحظات / أعراض: ${patientNotes}`);
+      }
+
+      const waUrl = `https://wa.me/${CLINIC_WHATSAPP}?text=${encodeURIComponent(messageLines.join('
+'))}`;
+      window.open(waUrl, '_blank');
+      showToast('تم تجهيز رسالة الحجز وتحويلك إلى واتساب العيادة');
+      closeBookingModal();
+    }
+
+    function useSampleSymptom(text) {
+      document.getElementById('symptomsInput').value = text;
+      analyzeSymptomsWithAI();
+    }
+
+    function analyzeSymptomsWithAI() {
+      const input = document.getElementById('symptomsInput').value.trim();
+      if (!input) {
+        showToast('اكتب الأعراض أولاً ليتمكن المساعد الذكي من تحليلها');
+        return;
+      }
+
+      const lower = input.toLowerCase();
+      let bestSpec = 'الباطنة والقلب';
+      let highestScore = 0;
+
+      Object.entries(SPECIALTY_VISUALS).forEach(([spec, info]) => {
+        let score = 0;
+        info.keywords.forEach(kw => {
+          if (lower.includes(kw.toLowerCase())) score += 2;
+        });
+        if (score > highestScore) {
+          highestScore = score;
+          bestSpec = spec;
+        }
+      });
+
+      const matchingClinics = clinics.filter(c => c.specialty === bestSpec);
+      const recommendedClinic = matchingClinics[0] || clinics[0];
+      const suggestedDay = recommendedClinic.days[0] || 'السبت';
+      const suggestedSlot = recommendedClinic.slots[0] || '05:00 م';
+
+      const resultBox = document.getElementById('aiTriageResult');
+      resultBox.classList.remove('hidden');
+      resultBox.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+            ✓ نتيجة التحليل الذكي للأعراض
+          </span>
+          <span class="text-xs font-bold text-slate-500">
+            ${highestScore > 0 ? 'تطابق مرتفع مع الأعراض المذكورة' : 'ترشيح مبدئي شامل'}
+          </span>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2">
+          <p class="text-xs text-slate-500 font-bold">التخصص الطبي الأنسب لحالتك:</p>
+          <p class="text-lg font-black text-slate-900">${bestSpec}</p>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            بناءً على وصفك ("${input}")، يُنصح بالتوجه إلى عيادة <strong>${bestSpec}</strong> مع <strong>${recommendedClinic.doctor}</strong> (${recommendedClinic.room}) لإجراء الفحص السريري الدقيق.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
+          <div>
+            <p class="text-xs font-extrabold text-emerald-900">العيادة المرشحة: ${recommendedClinic.doctor}</p>
+            <p class="text-xs text-slate-600 mt-0.5">أقرب موعد مقترح: <strong class="text-slate-900">${suggestedDay} الساعة ${suggestedSlot}</strong> • الكشف ${recommendedClinic.fee} ج.م</p>
+          </div>
+          <button
+            onclick="openBookingModal('${recommendedClinic.id}', '${suggestedDay}', '${suggestedSlot}')"
+            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow transition shrink-0 cursor-pointer"
+          >
+            احجز هذا الموعد الآن
+          </button>
+        </div>
+      `;
+    }
+
+    function initDoctorSlotCheckboxes() {
+      const container = document.getElementById('docSlotsContainer');
+      container.innerHTML = DEFAULT_TIME_SLOTS.map((slot, idx) => `
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer hover:border-emerald-400">
+          <input type="checkbox" name="docSlots" value="${slot}" ${idx < 4 ? 'checked' : ''} class="accent-emerald-600 rounded" />
+          <span>🕒 ${slot}</span>
+        </label>
+      `).join('');
+    }
+
+    function onDoctorSpecialtyChange() {
+      generateAIPreviewForForm();
+    }
+
+    function generateAIPreviewForForm() {
+      const spec = document.getElementById('docSpecialty').value;
+      const docName = document.getElementById('docName').value.trim() || 'د. اسم الطبيب';
+      const room = document.getElementById('docRoom').value.trim() || 'عيادة جديدة';
+      const imgUrl = createAIClinicImageDataURL(spec, docName, room);
+      const vis = SPECIALTY_VISUALS[spec] || SPECIALTY_VISUALS['الباطنة والقلب'];
+
+      document.getElementById('aiFormPreviewBox').innerHTML = `
+        <img src="${imgUrl}" alt="معاينة صورة العيادة بالذكاء الاصطناعي" class="w-full h-52 object-cover" />
+      `;
+      document.getElementById('aiFormPromptCaption').textContent = `وصف توليد الذكاء الاصطناعي (${spec}): ${vis.prompt}`;
+    }
+
+    function handleAddClinic(event) {
+      event.preventDefault();
+      const doctor = document.getElementById('docName').value.trim();
+      const title = document.getElementById('docTitle').value.trim();
+      const specialty = document.getElementById('docSpecialty').value;
+      const room = document.getElementById('docRoom').value.trim();
+      const fee = Number(document.getElementById('docFee').value) || 350;
+      const bio = document.getElementById('docBio').value.trim() || `عيادة متخصصة في ${specialty} مجهزة بأحدث الوسائل الطبية لاستقبال المرضى وحجز المواعيد باليوم والساعة.`;
+
+      const selectedDays = Array.from(document.querySelectorAll('input[name="docDays"]:checked')).map(el => el.value);
+      const selectedSlots = Array.from(document.querySelectorAll('input[name="docSlots"]:checked')).map(el => el.value);
+
+      if (selectedDays.length === 0) {
+        showToast('يرجى اختيار يوم واحد على الأقل للعمل');
+        return;
+      }
+      if (selectedSlots.length === 0) {
+        showToast('يرجى اختيار ساعة واحدة على الأقل للكشف');
+        return;
+      }
+
+      const newClinic = {
+        id: 'cl-' + Date.now(),
+        doctor,
+        title,
+        specialty,
+        room,
+        fee,
+        days: selectedDays,
+        slots: selectedSlots,
+        bio,
+        aiImage: createAIClinicImageDataURL(specialty, doctor, room)
+      };
+
+      clinics.unshift(newClinic);
+      saveClinics();
+      activeSpecialty = 'الكل';
+      renderSpecialtyTabs();
+      renderClinicsGrid();
+
+      event.target.reset();
+      initDoctorSlotCheckboxes();
+      generateAIPreviewForForm();
+      showToast(`تمت إضافة عيادة ${doctor} وتوليد صورتها بالذكاء الاصطناعي بنجاح!`);
+      document.getElementById('clinics-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3600);
+    }
+
+    function setupPWA() {
+      const manifestData = {
+        name: 'مجمع العيادات الذكي',
+        short_name: 'العيادات الذكية',
+        description: 'مجمع عيادات طبية شاملة مزود بالذكاء الاصطناعي وحجز مباشر باليوم والساعة عبر واتساب',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#031312',
+        theme_color: '#059669',
+        dir: 'rtl',
+        lang: 'ar',
+        icons: [
+          {
+            src: createAIClinicImageDataURL('الباطنة والقلب', 'العيادات الذكية', 'PWA'),
+            sizes: '512x512',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          }
+        ]
+      };
+
+      try {
+        const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestUrl;
+        document.head.appendChild(link);
+      } catch (e) {}
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        const swCode = `
+          const CACHE_NAME = 'smart-clinics-pwa-cache-v1';
+          self.addEventListener('install', event => {
+            self.skipWaiting();
+            event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./'])));
+          });
+          self.addEventListener('activate', event => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', event => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              fetch(event.request).catch(() => caches.match(event.request))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+    }
+
+    async function installPWA() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          showToast('تم تثبيت تطبيق مجمع العيادات الذكي على جهازك');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        showToast('لتثبيت التطبيق كـ PWA: افتح قائمة المتصفح (⋮ أو مشاركة) واختر "إضافة إلى الشاشة الرئيسية"');
+      }
+    }
+
+    function initNeuralCanvas() {
+      const canvas = document.getElementById('neuralCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+
+      const particleCount = Math.min(48, Math.floor((width * height) / 28000));
+      const particles = Array.from({ length: particleCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: (Math.random() - 0.5) * 0.55,
+        r: Math.random() * 2 + 1.2
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > width) p.vx *= -1;
+          if (p.y < 0 || p.y > height) p.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(52, 211, 153, 0.55)';
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const dist = Math.hypot(p.x - q.x, p.y - q.y);
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(56, 189, 248, ${0.18 * (1 - dist / 130)})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+    }
+
+    function initHeroTilt() {
+      const stage = document.getElementById('heroTiltStage');
+      if (!stage || window.innerWidth < 1024) return;
+
+      stage.addEventListener('mousemove', (e) => {
+        const rect = stage.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        stage.style.transform = `perspective(1200px) rotateY(${x * 3.5}deg) rotateX(${-y * 3.5}deg)`;
+      });
+
+      stage.addEventListener('mouseleave', () => {
+        stage.style.transform = 'perspective(1200px) rotateY(0deg) rotateX(0deg)';
+      });
+    }
+
+    let splashDismissed = false;
+    function dismissSplash() {
+      if (splashDismissed) return;
+      splashDismissed = true;
+      const splash = document.getElementById('splashScreen');
+      splash.classList.add('splash-exit');
+      setTimeout(() => {
+        splash.style.display = 'none';
+      }, 900);
+    }
+
+    function replaySplash() {
+      splashDismissed = false;
+      const splash = document.getElementById('splashScreen');
+      const bar = document.getElementById('splashProgress');
+      splash.style.display = 'flex';
+      bar.style.width = '0%';
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          splash.classList.remove('splash-exit');
+          runSplashSequence();
+        });
+      });
+    }
+
+    function runSplashSequence() {
+      const bar = document.getElementById('splashProgress');
+      const status = document.getElementById('splashStatusText');
+      setTimeout(() => {
+        if (bar) bar.style.width = '45%';
+        if (status) status.textContent = 'جاري تحميل صور العيادات المولّدة بالذكاء الاصطناعي...';
+      }, 180);
+      setTimeout(() => {
+        if (bar) bar.style.width = '85%';
+        if (status) status.textContent = 'تجهيز الحجز الفوري باليوم والساعة عبر واتساب...';
+      }, 650);
+      setTimeout(() => {
+        if (bar) bar.style.width = '100%';
+        if (status) status.textContent = 'جاهز للاستخدام!';
+      }, 1050);
+      setTimeout(() => {
+        dismissSplash();
+      }, 1450);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      saveClinics();
+      renderSpecialtyTabs();
+      renderClinicsGrid();
+      initDoctorSlotCheckboxes();
+      generateAIPreviewForForm();
+      setupPWA();
+      initNeuralCanvas();
+      initHeroTilt();
+      runSplashSequence();
+    });
+  </script>
+</body>
+</html>
